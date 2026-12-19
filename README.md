@@ -120,3 +120,7 @@ On macOS with the desktop app, set it with `launchctl setenv OLLAMA_ORIGINS "htt
 - Per-trigger exclusion phrases and a precision report from escalated tickets.
 - Create tickets through the Jira API instead of the clipboard.
 - Semantic retrieval behind the same gate, compared against keyword retrieval on the gap log.
+
+## License
+
+[MIT](LICENSE) © 2026 Abhilash

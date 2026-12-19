@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Self-serve troubleshooting and deterministic smart-escalation copilot for enterprise IT admins (PM portfolio prototype).",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
