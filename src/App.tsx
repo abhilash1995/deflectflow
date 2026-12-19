@@ -46,7 +46,7 @@ export default function App() {
     <div className="flex h-full min-h-0">
       <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50">
         <div className="flex h-14 items-center gap-2 border-b border-zinc-200 px-4">
-          <img src="/favicon.svg" alt="" className="h-6 w-6" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6" />
           <div>
             <div className="text-sm font-semibold tracking-tight text-zinc-900">DeflectFlow</div>
             <div className="text-[10px] uppercase tracking-wider text-zinc-400">Self-serve copilot</div>
