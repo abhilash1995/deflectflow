@@ -5,6 +5,8 @@ A PM portfolio prototype: grounded answers, deterministic human handoff, and def
 
 **[Live demo →](https://abhilash1995.github.io/deflectflow/)** (no sign-up or API key needed; data stays in your browser's localStorage)
 
+[![DeflectFlow demo: the diagnostic workspace, with chat on the left and live escalation status on the right](docs/demo.gif)](https://abhilash1995.github.io/deflectflow/)
+
 > Built as a product case study, not a production system. The interesting part is the product decisions, which are all inspectable in the UI and in about 150 lines of `src/engine/escalation.ts`.
 
 ---
