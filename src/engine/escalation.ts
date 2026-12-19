@@ -6,7 +6,7 @@
  * over, and so the UI can render the same object the engine runs.
  *
  * Evaluation order (first match wins):
- *   1. manual_request: the user clicked "Still stuck — talk to support"
+ *   1. manual_request: the user clicked "Escalate to Support"
  *   2. hard triggers:  phrase match on the user's latest message
  *   3. turn_limit:     the user replies again after N diagnostic turns without
  *                      marking the issue resolved
@@ -89,7 +89,7 @@ export interface EscalationInput {
   latestUserMessage: string
   /** Assistant diagnostic turns already completed in this session. */
   diagnosticTurns: number
-  /** True when the user pressed "Still stuck — talk to support". */
+  /** True when the user pressed "Escalate to Support". */
   manualRequest?: boolean
 }
 
@@ -128,7 +128,7 @@ export function evaluateEscalation(
       ruleId: rules.manual.id,
       ruleLabel: rules.manual.label,
       kind: 'manual',
-      reason: 'User clicked "Still stuck — talk to support".',
+      reason: 'User clicked "Escalate to Support".',
       urgency: rules.manual.urgency,
     }
   }

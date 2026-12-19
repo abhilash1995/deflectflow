@@ -99,6 +99,8 @@ export interface ConversationState {
   usedSectionIds: string[]
   docGaps: string[]
   decision?: EscalationDecision
+  /** The Tier-2 ticket after the agent's edits in the escalation card. */
+  editedTicket?: TicketDraft
   startedAt: string
 }
 

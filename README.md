@@ -20,12 +20,12 @@ DeflectFlow treats **diagnosis** and **escalation** as two different problems wi
 
 | Module | What a reviewer sees |
 |---|---|
-| **Diagnose** | Pick a category, describe the issue or click one of 3 sample scenarios. Each turn: ≤3 steps quoted from one doc section, a citation chip, and 1–2 diagnostic questions. Buttons: *That fixed it* · quick replies · *Still stuck — talk to support*. A side rail shows the live turn counter and which rule fired. |
+| **Diagnose** | A two-pane copilot workspace, not a full-screen chatbot. **Left (60%):** category selector, active KB doc tags, scenario chips, a compact chat where each turn gives ≤3 steps from one cited doc section plus 1–2 diagnostic questions, and an always-visible *Escalate to Support* button. **Right (40%):** live diagnostic status (turn count `N/3`, every rule armed or fired, steps tried), which turns into the editable Tier-2 Jira ticket the moment a rule fires. |
 | **Knowledge base** | 3 public sample docs (desk phone provisioning, license and seat assignment, billing portal). View, edit, restore, or paste your own Markdown; the parser shows the citable sections live. |
 | **Escalation rules** | The policy table, rendered from the same config the engine runs, plus a rule tester. |
 | **Analytics** | Deflection rate, avg. turns to resolution, top escalation reasons (bar chart), missing doc gaps, recent sessions. Seeded with 8 sessions; every live session is logged. *Reset Demo Data* restores the seed. |
 
-**Try it in 30 seconds:** run the app, click *"My Yealink desk phone shows Register Failed"*, press *Tried that, no change* and *Still not working* twice, and watch it escalate on the 4th reply with a ready-to-paste Jira ticket. Then click *"I need a refund for duplicate seats"* for the instant-escalation path, and open Analytics.
+**Try it in 30 seconds:** run the app, click *"My Yealink desk phone shows Register Failed"*, press *Tried that, no change* and *Still not working* twice, and watch the right pane turn into an editable, ready-to-paste Jira ticket on the 4th reply. Then click *"I need a refund for duplicate seats"* for the instant-escalation path, and open Analytics.
 
 ## Key trade-offs
 

@@ -72,7 +72,7 @@ describe('sample scenarios in Offline Demo Mode', () => {
     expect(r.state.docGaps).toHaveLength(1)
   })
 
-  it('"Still stuck — talk to support" escalates at any point', async () => {
+  it('"Escalate to Support" escalates at any point', async () => {
     let state = newConversation('billing')
     state = (await processUserMessage(state, 'Auto-pay failed on our last invoice', deps)).state
     const end = requestHuman(state, offlineProvider.label)

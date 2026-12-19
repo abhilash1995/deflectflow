@@ -76,7 +76,7 @@ export default function App() {
 
       <main className="min-w-0 flex-1 bg-zinc-50">
         {view === 'diagnose' && (
-          <DiagnoseView state={conversation} setState={setConversation} index={index} provider={provider} onSessionEnd={logSession} />
+          <DiagnoseView state={conversation} setState={setConversation} docs={docs} index={index} provider={provider} onSessionEnd={logSession} />
         )}
         {view === 'kb' && <KnowledgeBaseView docs={docs} setDocs={setDocsState} />}
         {view === 'rules' && <RulesView />}

@@ -1,4 +1,5 @@
-import { ShieldAlert } from 'lucide-react'
+import { CircleDot, ShieldAlert } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { ESCALATION_RULES } from '../engine/escalation'
 import type { ConversationState } from '../types'
 import { Badge, SectionLabel, cn, urgencyTone } from './ui'
@@ -7,19 +8,19 @@ import { Badge, SectionLabel, cn, urgencyTone } from './ui'
 export function RulesPanel({ state }: { state: ConversationState }) {
   const max = ESCALATION_RULES.maxDiagnosticTurns
   const fired = state.decision?.ruleId
-  const pct = Math.min(100, (state.diagnosticTurns / max) * 100)
+  const atLimit = state.diagnosticTurns >= max
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-baseline justify-between">
           <SectionLabel>Diagnostic turns</SectionLabel>
-          <span className="font-mono text-xs text-zinc-600" data-testid="turn-counter">
-            {state.diagnosticTurns} / {max}
+          <span className="font-mono text-lg font-semibold tabular-nums text-zinc-900" data-testid="turn-counter">
+            {state.diagnosticTurns}/{max}
           </span>
         </div>
         <div
-          className="mt-2 flex gap-1"
+          className="mt-1.5 flex gap-1"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={max}
@@ -27,57 +28,41 @@ export function RulesPanel({ state }: { state: ConversationState }) {
           aria-label="Diagnostic turns used"
         >
           {Array.from({ length: max }, (_, i) => (
-            <div
-              key={i}
-              className={cn('h-1.5 flex-1 rounded-full', i < state.diagnosticTurns ? (pct >= 100 ? 'bg-amber-500' : 'bg-indigo-500') : 'bg-zinc-200')}
-            />
+            <div key={i} className={cn('h-1.5 flex-1 rounded-full', i < state.diagnosticTurns ? (atLimit ? 'bg-amber-500' : 'bg-indigo-500') : 'bg-zinc-200')} />
           ))}
         </div>
         <p className="mt-1.5 text-xs text-zinc-500">
-          {state.diagnosticTurns >= max && state.status === 'active'
+          {atLimit && state.status === 'active'
             ? 'Limit reached. The next unresolved reply escalates.'
             : `Escalates if the user replies again after ${max} unresolved turns.`}
         </p>
       </div>
 
       <div>
-        <SectionLabel>Hard triggers · checked on every message</SectionLabel>
-        <ul className="mt-2 space-y-1.5">
+        <SectionLabel>Escalation rules · checked on every message</SectionLabel>
+        <ul className="mt-2 divide-y divide-zinc-100 rounded-md border border-zinc-200">
           {ESCALATION_RULES.hardTriggers.map((r) => (
-            <li
-              key={r.id}
-              className={cn(
-                'flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs',
-                fired === r.id ? 'border-red-300 bg-red-50' : 'border-zinc-200 bg-white',
-              )}
-            >
-              <span className="flex items-center gap-1.5">
-                {fired === r.id && <ShieldAlert className="h-3.5 w-3.5 text-red-600" aria-hidden />}
-                <code className="font-mono text-zinc-700">"{r.phrases[0]}"</code>
-              </span>
-              <Badge tone={urgencyTone(r.urgency)}>{r.urgency.split(' ')[0]}</Badge>
-            </li>
+            <RuleRow key={r.id} fired={fired === r.id} label={<code className="font-mono">"{r.phrases[0]}"</code>} urgency={r.urgency} />
           ))}
-          <li
-            className={cn(
-              'flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs',
-              fired === 'manual_request' ? 'border-red-300 bg-red-50' : 'border-zinc-200 bg-white',
-            )}
-          >
-            <span className="text-zinc-700">"Still stuck — talk to support" click</span>
-            <Badge>P3</Badge>
-          </li>
-          <li
-            className={cn(
-              'flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-xs',
-              fired === 'turn_limit' ? 'border-red-300 bg-red-50' : 'border-zinc-200 bg-white',
-            )}
-          >
-            <span className="text-zinc-700">Unresolved after {max} turns</span>
-            <Badge>P3</Badge>
-          </li>
+          <RuleRow fired={fired === 'manual_request'} label="Escalate to Support clicked" urgency={ESCALATION_RULES.manual.urgency} />
+          <RuleRow fired={fired === 'turn_limit'} label={`Unresolved after ${max} turns`} urgency={ESCALATION_RULES.turnLimit.urgency} />
         </ul>
       </div>
     </div>
+  )
+}
+
+function RuleRow({ fired, label, urgency }: { fired: boolean; label: ReactNode; urgency: Parameters<typeof urgencyTone>[0] }) {
+  return (
+    <li className={cn('flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs', fired && 'bg-red-50')} data-fired={fired || undefined}>
+      <span className={cn('flex items-center gap-1.5', fired ? 'font-medium text-red-800' : 'text-zinc-700')}>
+        {fired ? <ShieldAlert className="h-3.5 w-3.5 text-red-600" aria-hidden /> : <CircleDot className="h-3 w-3 text-zinc-300" aria-hidden />}
+        {label}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className={cn('text-[11px]', fired ? 'font-medium text-red-700' : 'text-zinc-400')}>{fired ? 'Fired' : 'Armed'}</span>
+        <Badge tone={urgencyTone(urgency)}>{urgency.split(' ')[0]}</Badge>
+      </span>
+    </li>
   )
 }

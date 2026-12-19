@@ -20,9 +20,9 @@ Secondary: **Support Ops lead**, who owns deflection targets and escalation poli
 
 ## 3. Core user flows
 
-1. **Diagnose.** Admin picks a product area, describes the issue (or clicks a sample scenario). Each turn returns at most 3 steps quoted from one help-doc section, the section citation, and 1–2 diagnostic questions.
+1. **Diagnose.** In a two-pane workspace, the admin picks a product area, describes the issue (or clicks a sample scenario) on the left. Each turn returns at most 3 steps quoted from one help-doc section, the section citation, and 1–2 diagnostic questions. The right pane shows live status: turns used (N/3), each rule armed or fired, and steps tried.
 2. **Resolve.** Admin clicks *That fixed it* (or types it). Session ends as **deflected** and is logged.
-3. **Escalate.** A deterministic rule fires (below). The chat loop stops and renders a **Tier-2 Escalation Card**: title, category, urgency, root-cause hypothesis, steps attempted, signals, docs used, transcript. One click copies it as Markdown for Jira.
+3. **Escalate.** A deterministic rule fires (below), or the admin clicks *Escalate to Support*. The chat loop stops and the status pane becomes an editable **Tier-2 Escalation Card**: title, category, urgency, root-cause hypothesis, steps attempted, signals, docs used. The agent can correct any field, then one click copies it (with the transcript) as Markdown for Jira.
 4. **Maintain the KB.** Admin or PM views the sample docs, edits them, or pastes a public doc; sections become citable immediately.
 5. **Measure.** Support Ops opens Analytics: deflection rate, average turns to resolution, top escalation reasons, and a table of doc gaps.
 
@@ -30,7 +30,7 @@ Secondary: **Support Ops lead**, who owns deflection targets and escalation poli
 
 | Order | Rule | Fires when | Urgency |
 |---|---|---|---|
-| 1 | Asked for a human | User clicks *Still stuck — talk to support* | P3 |
+| 1 | Asked for a human | User clicks *Escalate to Support* | P3 |
 | 2 | Security concern | Message contains `security` | P1 |
 | 3 | Service outage | Message contains `outage` | P1 |
 | 4 | Billing dispute | Message contains `billing dispute` | P2 |

@@ -2,7 +2,6 @@ import { AlertTriangle, CheckCircle2, FileSearch, FileText, HelpCircle, Info } f
 import { useState } from 'react'
 import { InlineMarkdown, Markdown } from '../lib/markdown'
 import type { ChatMessage } from '../types'
-import { EscalationCard } from './EscalationCard'
 import { cn } from './ui'
 
 const VISIBLE_STEPS = 3
@@ -21,7 +20,7 @@ export function MessageView({ message }: { message: ChatMessage }) {
   if (message.role === 'system') {
     const resolved = !message.ticket
     return (
-      <div className="df-enter space-y-3">
+      <div className="df-enter">
         <div
           className={cn(
             'flex items-start gap-2 rounded-md border px-3 py-2 text-sm',
@@ -29,9 +28,11 @@ export function MessageView({ message }: { message: ChatMessage }) {
           )}
         >
           {resolved ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
-          <span>{message.text}</span>
+          <span>
+            {message.text}
+            {message.ticket && <span className="mt-1 block text-xs font-medium">The Tier-2 ticket is ready to review and edit in the panel on the right.</span>}
+          </span>
         </div>
-        {message.ticket && <EscalationCard ticket={message.ticket} />}
       </div>
     )
   }

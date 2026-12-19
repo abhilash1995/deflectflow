@@ -104,7 +104,7 @@ export function ticketToMarkdown(t: TicketDraft): string {
     t.rootCauseHypothesis,
     '',
     '### Steps already attempted',
-    ...t.stepsAttempted.map((s, i) => `${i + 1}. ${s}`),
+    ...t.stepsAttempted.filter((s) => s.trim()).map((s, i) => `${i + 1}. ${s.trim()}`),
   ]
   if (t.signals.length) lines.push('', '### Signals from the user', ...t.signals.map((s) => `- ${s}`))
   if (t.citations.length) lines.push('', '### Help-doc sections used', ...t.citations.map((c) => `- ${c.docTitle} › ${c.heading}`))

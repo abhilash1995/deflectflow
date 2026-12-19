@@ -39,7 +39,7 @@ export function RulesView() {
                   <tr>
                     <td className="px-4 py-2.5 text-zinc-400">1</td>
                     <td className="px-4 py-2.5 font-medium text-zinc-900">{R.manual.label}</td>
-                    <td className="px-4 py-2.5 text-zinc-600">User clicks "Still stuck — talk to support"</td>
+                    <td className="px-4 py-2.5 text-zinc-600">User clicks "Escalate to Support"</td>
                     <td className="px-4 py-2.5"><Badge tone={urgencyTone(R.manual.urgency)}>{R.manual.urgency}</Badge></td>
                     <td className="px-4 py-2.5 text-xs text-zinc-500">{R.manual.rationale}</td>
                   </tr>
