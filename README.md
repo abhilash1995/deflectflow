@@ -3,6 +3,8 @@
 **A self-serve troubleshooting and smart-escalation copilot for enterprise IT admins.**
 A PM portfolio prototype: grounded answers, deterministic human handoff, and deflection analytics. Runs entirely in the browser at zero hosting and API cost.
 
+**[Live demo →](https://abhilash1995.github.io/deflectflow/)** (no sign-up or API key needed; data stays in your browser's localStorage)
+
 > Built as a product case study, not a production system. The interesting part is the product decisions, which are all inspectable in the UI and in about 150 lines of `src/engine/escalation.ts`.
 
 ---
@@ -25,7 +27,7 @@ DeflectFlow treats **diagnosis** and **escalation** as two different problems wi
 | **Escalation rules** | The policy table, rendered from the same config the engine runs, plus a rule tester. |
 | **Analytics** | Deflection rate, avg. turns to resolution, top escalation reasons (bar chart), missing doc gaps, recent sessions. Seeded with 8 sessions; every live session is logged. *Reset Demo Data* restores the seed. |
 
-**Try it in 30 seconds:** run the app, click *"My Yealink desk phone shows Register Failed"*, press *Tried that, no change* and *Still not working* twice, and watch the right pane turn into an editable, ready-to-paste Jira ticket on the 4th reply. Then click *"I need a refund for duplicate seats"* for the instant-escalation path, and open Analytics.
+**Try it in 30 seconds:** open the [live demo](https://abhilash1995.github.io/deflectflow/), click *"My Yealink desk phone shows Register Failed"*, press *Tried that, no change* and *Still not working* twice, and watch the right pane turn into an editable, ready-to-paste Jira ticket on the 4th reply. Then click *"I need a refund for duplicate seats"* for the instant-escalation path, and open Analytics.
 
 ## Key trade-offs
 
