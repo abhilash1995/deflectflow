@@ -134,8 +134,9 @@ export function SettingsModal({ open, settings, onClose, onSave }: Props) {
                   clearLabel="Clear"
                 />
               </Field>
-              <Field label="Model id" hint="Free text. Suggestions: gemini-3.8-flash (default), gemini-4-hydrogen. Check availability and pricing for your key in AI Studio.">
+              <Field label="Model id" htmlFor="gemini-model" hint="Free text. Suggestions: gemini-3.8-flash (default), gemini-4-hydrogen. Check availability and pricing for your key in AI Studio.">
                 <input
+                  id="gemini-model"
                   list="gemini-models"
                   value={draft.geminiModel}
                   onChange={(e) => set('geminiModel', e.target.value)}

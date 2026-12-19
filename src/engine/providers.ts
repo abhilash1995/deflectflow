@@ -232,7 +232,9 @@ export async function callOpenRouter(
     )
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw new Error('OpenRouter timed out after 45 s')
-    throw new Error('Could not reach OpenRouter. Check your connection, or whether an extension or network blocks openrouter.ai.')
+    throw new Error(
+      "The browser couldn't complete the request to OpenRouter. Check the key was pasted in full, then your connection; some networks and extensions block openrouter.ai.",
+    )
   }
   type Body = {
     error?: { code?: number; message?: string }

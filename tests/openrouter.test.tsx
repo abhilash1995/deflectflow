@@ -78,7 +78,7 @@ describe('callOpenRouter', () => {
   it('reports network failures without leaking the key', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    await expect(callOpenRouter(settings, 's', msgs)).rejects.toThrow(/Could not reach OpenRouter/)
+    await expect(callOpenRouter(settings, 's', msgs)).rejects.toThrow(/couldn't complete the request to OpenRouter/)
     expect(log.mock.calls.flat().join(' ')).not.toContain(KEY)
   })
 })
