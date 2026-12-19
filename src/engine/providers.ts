@@ -87,7 +87,7 @@ export const offlineProvider: DiagnosticProvider = {
 }
 
 /* ------------------------------------------------------------------ */
-/* LLM prompt shared by Gemini and Ollama.                             */
+/* LLM prompt shared by Gemini, OpenRouter and Ollama.                 */
 /* ------------------------------------------------------------------ */
 
 export function buildSystemPrompt(selection: Selection): string {
@@ -176,6 +176,83 @@ export async function callGemini(
 }
 
 /* ------------------------------------------------------------------ */
+/* OpenRouter (BYOK). Key lives only in this browser's localStorage.   */
+/* OpenAI-compatible chat completions, called straight from the page.  */
+/* ------------------------------------------------------------------ */
+
+export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
+export const OPENROUTER_DEFAULT_MODEL = 'openrouter/free'
+
+/** Turns an OpenRouter error status into a sentence an admin can act on. */
+export function openRouterErrorMessage(status: number, detail?: string): string {
+  const base =
+    status === 401
+      ? 'OpenRouter rejected the API key (401). Check it was pasted in full and is not disabled.'
+      : status === 402
+        ? 'OpenRouter says this key has no credits left (402). Use a free model such as openrouter/free, or add credits.'
+        : status === 403
+          ? 'OpenRouter refused the request (403): a key limit, guardrail or moderation rule blocked it.'
+          : status === 404
+            ? 'OpenRouter could not find that model (404). Check the model id on openrouter.ai/models.'
+            : status === 408 || status === 504
+              ? `OpenRouter timed out (${status}). Try again or pick another model.`
+              : status === 429
+                ? 'OpenRouter rate limit reached (429). Free models have lower limits; wait a minute and try again.'
+                : status === 502 || status === 503
+                  ? `No OpenRouter provider could serve this model right now (${status}). Try again or pick another model.`
+                  : `OpenRouter returned ${status}.`
+  const clean = detail?.trim()
+  return clean && status !== 401 ? `${base} ${clean.slice(0, 160)}` : base
+}
+
+export async function callOpenRouter(
+  settings: Pick<ProviderSettings, 'openrouterApiKey' | 'openrouterModel'>,
+  system: string,
+  messages: { role: 'user' | 'assistant'; content: string }[],
+): Promise<string> {
+  const key = settings.openrouterApiKey.trim()
+  if (!key) throw new Error('No OpenRouter API key set')
+  let res: Response
+  try {
+    res = await withTimeout(
+      (signal) =>
+        fetch(OPENROUTER_URL, {
+          method: 'POST',
+          signal,
+          headers: {
+            Authorization: `Bearer ${key}`,
+            'Content-Type': 'application/json',
+            // Optional app attribution, shown on openrouter.ai.
+            'X-Title': 'DeflectFlow',
+          },
+          body: JSON.stringify({
+            model: settings.openrouterModel.trim() || OPENROUTER_DEFAULT_MODEL,
+            temperature: 0.2,
+            max_tokens: 1024,
+            messages: [{ role: 'system', content: system }, ...messages],
+          }),
+        }),
+      45000,
+    )
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw new Error('OpenRouter timed out after 45 s')
+    throw new Error('Could not reach OpenRouter. Check your connection, or whether an extension or network blocks openrouter.ai.')
+  }
+  type Body = {
+    error?: { code?: number; message?: string }
+    choices?: { message?: { content?: string | null }; finish_reason?: string; error?: { code?: number; message?: string } }[]
+  }
+  const data = (await res.json().catch(() => ({}))) as Body
+  if (!res.ok) throw new Error(openRouterErrorMessage(res.status, data.error?.message))
+  // OpenRouter can report a failure with HTTP 200 once a provider has accepted the request.
+  const failure = data.error ?? data.choices?.[0]?.error
+  if (failure) throw new Error(openRouterErrorMessage(failure.code ?? 500, failure.message))
+  const text = data.choices?.[0]?.message?.content?.trim()
+  if (!text) throw new Error('OpenRouter returned an empty answer')
+  return text
+}
+
+/* ------------------------------------------------------------------ */
 /* Ollama (local). Needs OLLAMA_ORIGINS set for browser CORS.          */
 /* ------------------------------------------------------------------ */
 
@@ -212,7 +289,7 @@ export async function callOllama(
 /* ------------------------------------------------------------------ */
 
 function llmProvider(
-  id: 'gemini' | 'ollama',
+  id: 'gemini' | 'openrouter' | 'ollama',
   label: string,
   call: (system: string, msgs: { role: 'user' | 'assistant'; content: string }[]) => Promise<string>,
 ): DiagnosticProvider {
@@ -246,6 +323,13 @@ function llmProvider(
 export function createProvider(settings: ProviderSettings): DiagnosticProvider {
   if (settings.provider === 'gemini') {
     return llmProvider('gemini', `Gemini · ${settings.geminiModel || 'gemini-3.8-flash'}`, (s, m) => callGemini(settings, s, m))
+  }
+  if (settings.provider === 'openrouter') {
+    return llmProvider(
+      'openrouter',
+      `OpenRouter · ${settings.openrouterModel || OPENROUTER_DEFAULT_MODEL}`,
+      (s, m) => callOpenRouter(settings, s, m),
+    )
   }
   if (settings.provider === 'ollama') {
     return llmProvider('ollama', `Ollama · ${settings.ollamaModel || 'llama3.2'}`, (s, m) => callOllama(settings, s, m))

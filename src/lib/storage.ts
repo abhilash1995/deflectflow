@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS: ProviderSettings = {
   provider: 'offline',
   geminiApiKey: '',
   geminiModel: 'gemini-3.8-flash',
+  openrouterApiKey: '',
+  openrouterModel: 'openrouter/free',
   ollamaEndpoint: 'http://localhost:11434',
   ollamaModel: 'llama3.2',
 }

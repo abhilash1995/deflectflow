@@ -38,7 +38,7 @@ DeflectFlow treats **diagnosis** and **escalation** as two different problems wi
 | Cost of a wrong answer | Low: user tries a step, replies "no change" | High: refund promised, security incident looped, angry customer |
 | Needs | Flexible language, good phrasing | Predictability, auditability, policy ownership |
 | Owner | The model, constrained to retrieved docs | Support Ops, via a config object |
-| Implementation | Offline matcher or Gemini/Ollama | `evaluateEscalation()`, a pure function with unit tests |
+| Implementation | Offline matcher or Gemini/OpenRouter/Ollama | `evaluateEscalation()`, a pure function with unit tests |
 
 The escalation check runs **before** any model call on every message. A model can make an answer read better; it can never keep a refund request in the bot loop. That is the core product bet: let AI do the part where being 90% right is fine, keep humans-in-the-loop decisions in code a PM can read.
 
@@ -54,7 +54,7 @@ Max 3 steps visible, 1–2 questions per turn. Long answers look helpful and def
 
 ### 4. Zero cost, zero config
 
-The default **Offline Demo Mode** needs no key and never fails in a live demo. Gemini (bring your own key) and a local Ollama model are optional; if a call fails, that turn falls back to offline mode with a visible notice.
+The default **Offline Demo Mode** needs no key and never fails in a live demo. Gemini or OpenRouter (bring your own key) and a local Ollama model are optional; if a call fails, that turn falls back to offline mode with a visible notice.
 
 ### Known limits (deliberate for v0.1)
 
@@ -71,7 +71,7 @@ src/
     escalation.ts    Rules config + evaluateEscalation() + resolution detection (pure)
     kb.ts            Markdown → citable sections; keyword ranking (TF-IDF-style, stems, synonyms)
     retrieval.ts     Picks the grounding section per turn; gap and exhaustion detection
-    providers.ts     Offline / Gemini / Ollama behind one interface, retrieval gate + fallback
+    providers.ts     Offline / Gemini / OpenRouter / Ollama behind one interface, retrieval gate + fallback
     conversation.ts  The loop: resolved? → escalate? → one grounded diagnostic turn
     ticket.ts        Deterministic Tier-2 ticket + Jira Markdown
     analytics.ts     Deflection metrics
@@ -97,6 +97,10 @@ npm run build    # type-check + production build to dist/
 Open **AI provider** (bottom-left). Settings are stored in this browser's `localStorage` only; nothing is in the code or the repo.
 
 **Gemini (bring your own key).** Create a key in Google AI Studio and paste it. The model id is free text; it defaults to `gemini-3.8-flash`, with `gemini-4-hydrogen` as a suggestion. Check which models your key can call, and their pricing, in AI Studio. Free-tier prompts may be used by Google to improve its products, so only test with public docs and invented issues. Because the call goes straight from the browser, anyone using your deployed copy uses their own key, not yours.
+
+**OpenRouter (bring your own key).** Pick the OpenRouter card, paste a key from your OpenRouter account, and use *Test connection*. The model id is free text in OpenRouter's `provider/model` form and defaults to `openrouter/free`, OpenRouter's router that picks an available free model per request at no cost (ids ending in `:free` are free variants of a model). Free models have lower rate limits, so a busy demo can hit a 429; that turn then falls back to offline mode. *Clear key* removes the key from this browser at once. The app calls `https://openrouter.ai/api/v1/chat/completions` directly from the page, sends the same grounded prompt as Gemini, and never sees a key on any server, because there is no server.
+
+**BYOK trade-off.** Keeping keys client-side is what lets a static GitHub Pages demo offer real models at zero hosting cost, and it means every visitor pays with their own key. The cost: a key in `localStorage` is readable by anyone with access to that browser profile (and by any script running on the page), so set a credit limit on the key, clear it on shared machines, and don't reuse a production key. A production version would proxy calls through a backend that holds the key.
 
 **Ollama (local).** Browsers block cross-origin requests to Ollama unless you allow the page's origin:
 

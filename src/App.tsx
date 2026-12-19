@@ -6,11 +6,13 @@ import { newConversation } from './engine/conversation'
 import { buildIndex } from './engine/kb'
 import { createProvider } from './engine/providers'
 import { KEYS, loadDocs, loadSessions, loadSettings, resetDemoData, write } from './lib/storage'
-import type { ConversationState, HelpDoc, ProviderSettings, SessionRecord } from './types'
+import type { ConversationState, HelpDoc, ProviderKind, ProviderSettings, SessionRecord } from './types'
 import { AnalyticsView } from './views/AnalyticsView'
 import { DiagnoseView } from './views/DiagnoseView'
 import { KnowledgeBaseView } from './views/KnowledgeBaseView'
 import { RulesView } from './views/RulesView'
+
+const PROVIDER_SHORT: Record<ProviderKind, string> = { offline: 'Offline', gemini: 'Gemini', openrouter: 'OpenRouter', ollama: 'Ollama' }
 
 type View = 'diagnose' | 'kb' | 'rules' | 'analytics'
 
@@ -68,7 +70,7 @@ export default function App() {
             <span className="flex-1">AI provider</span>
             <span className="flex items-center gap-1 text-[11px] text-zinc-500">
               <span className={cn('h-1.5 w-1.5 rounded-full', providerTone)} />
-              {settings.provider === 'offline' ? 'Offline' : settings.provider === 'gemini' ? 'Gemini' : 'Ollama'}
+              {PROVIDER_SHORT[settings.provider]}
             </span>
           </button>
         </div>

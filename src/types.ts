@@ -121,12 +121,14 @@ export interface SessionRecord {
   seeded?: boolean
 }
 
-export type ProviderKind = 'offline' | 'gemini' | 'ollama'
+export type ProviderKind = 'offline' | 'gemini' | 'openrouter' | 'ollama'
 
 export interface ProviderSettings {
   provider: ProviderKind
   geminiApiKey: string
   geminiModel: string
+  openrouterApiKey: string
+  openrouterModel: string
   ollamaEndpoint: string
   ollamaModel: string
 }

@@ -50,6 +50,7 @@ Secondary: **Support Ops lead**, who owns deflection targets and escalation poli
 - Semantic/vector search. Retrieval is keyword-based and explainable by design.
 - Account actions (resetting a phone, assigning a seat). The copilot advises; it does not act.
 - Handling confidential or customer data. Public docs and made-up issues only.
+- A backend key vault. Model access is bring-your-own-key (Gemini or OpenRouter); see §7.
 
 ## 6. Success metrics
 
@@ -61,7 +62,13 @@ Secondary: **Support Ops lead**, who owns deflection targets and escalation poli
 | **Doc-gap closure** | Gap queries with a new doc published within 14 days | ≥ 50% |
 | Guardrail | Hard-trigger topics resolved by the bot | 0 (by construction) |
 
-## 7. Open questions
+## 7. Model providers (BYOK)
+
+Offline Demo Mode is the default and needs nothing. Admins can switch to Gemini, OpenRouter or a local Ollama model in **AI provider**. OpenRouter gives one key access to many models and defaults to `openrouter/free` (free models only, lower rate limits). Whatever the provider, escalation rules run first, the model sees only retrieved sections, and a failed call (bad key, rate limit, network) falls back to the offline answer with a visible notice.
+
+**Trade-off:** there is no server, so the key is stored in the visitor's browser (`localStorage`) and sent straight to the provider. That keeps the demo free to host and means each visitor spends their own credits, but the key is visible to anyone with that browser profile. Mitigations in the UI: masked field, plain-language warning, one-click *Clear key*. A production build would move keys behind a backend proxy with per-tenant limits.
+
+## 8. Open questions
 
 - **Abandoned sessions** are not logged, which inflates deflection. A production version should count a session idle for 24 h as *abandoned* and report it separately.
 - **Trigger precision:** "security" also matches benign phrases ("security group", "security camera"). Do we accept false escalations as the safe failure, or add exclusion phrases?
