@@ -236,7 +236,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: Props) {
 
           {draft.provider !== 'offline' && (
             <div className="flex items-start gap-2">
-              <Button size="sm" onClick={runTest} disabled={test.state === 'running' || missingKey}>
+              <Button size="sm" className="shrink-0 whitespace-nowrap" onClick={runTest} disabled={test.state === 'running' || missingKey}>
                 {test.state === 'running' && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                 Test connection
               </Button>

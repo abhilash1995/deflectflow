@@ -219,12 +219,8 @@ export async function callOpenRouter(
         fetch(OPENROUTER_URL, {
           method: 'POST',
           signal,
-          headers: {
-            Authorization: `Bearer ${key}`,
-            'Content-Type': 'application/json',
-            // Optional app attribution, shown on openrouter.ai.
-            'X-Title': 'DeflectFlow',
-          },
+          // Only standard headers: optional attribution headers add CORS preflight risk.
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model: settings.openrouterModel.trim() || OPENROUTER_DEFAULT_MODEL,
             temperature: 0.2,
